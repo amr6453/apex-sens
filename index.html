@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#C81D25" />
+  <title>الـsens بتاعك غلط؟ | Apex Sens</title>
+  <meta name="description" content="اختبار 3D حقيقي لحساسية الماوس في Apex Legends — اعرف تنزّل الـsens ولا تعلّيه ولكام بالظبط، مع تحليل الـflick والـtracking ونسبة التعديل." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-s="home">
+  <!-- Full-viewport 3D Arena & Visual Canvas -->
+  <canvas id="c" aria-label="ساحة اختبار الحساسية ثلاثية الأبعاد"></canvas>
+
+  <!-- Subtle repeating tactical background pattern (visible on home/result) -->
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <!-- Brand Mark (top-right, visible on home & result) -->
+  <header class="mark" aria-label="Apex Sens">
+    <svg class="mark-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M20 3L37 35H28.5L20 18.5L11.5 35H3L20 3Z" fill="currentColor" />
+      <path d="M20 25L25 35H15L20 25Z" fill="var(--mark-accent)" />
+    </svg>
+    <span class="mark-word" dir="ltr">APEX<span>SENS</span></span>
+  </header>
+
+  <!-- Sound Toggle (top-left, hidden during active play & dpi) -->
+  <button id="mute" class="mute-btn" type="button" aria-pressed="false">
+    <span class="mute-dot" aria-hidden="true"></span>
+    <span id="mute-label">الصوت شغال</span>
+  </button>
+
+  <!-- Mobile / Touch Fallback -->
+  <section id="phone" class="phone-overlay" aria-label="تنبيه الموبايل">
+    <div class="phone-card">
+      <div class="phone-mark" dir="ltr">APEX<span>SENS</span></div>
+      <h2>الاختبار ده محتاج ماوس على الكمبيوتر</h2>
+      <p>علشان نقيس الـ<span dir="ltr">flick</span> والـ<span dir="ltr">tracking</span> بتوعك في <span dir="ltr">Apex Legends</span> بدقة حقيقية، افتح اللينك ده على الـPC من <span dir="ltr">Chrome</span> أو <span dir="ltr">Edge</span>.</p>
+      <button id="copy-link" class="btn btn-bone" type="button">انسخ اللينك وابعته لنفسك</button>
+      <p id="copy-status" class="copy-status" aria-live="polite"></p>
+      <button id="force-desktop" class="text-link" type="button">أكمل هنا على أي حال</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 1: HOME -->
+  <main id="home" class="screen screen-home" aria-label="الصفحة الرئيسية">
+    <div class="home-grid">
+      <!-- Right side (in RTL): Form & Controls -->
+      <div class="home-content">
+        <h1>الـ<span dir="ltr">sens</span> بتاعك<br />غلط؟</h1>
+        <p class="lead">
+          اعرف تنزّله ولا تعلّيه، ولكام بالظبط في <span dir="ltr">Apex Legends</span>. ومعاها سرعة الـ<span dir="ltr">flick</span>، دقة الـ<span dir="ltr">tracking</span>، ونسبة التعديل.
+        </p>
+
+        <form id="setup-form" novalidate>
+          <div class="inputs-row">
+            <label class="input-card" for="inp-sens">
+              <span class="input-label">الـ<span dir="ltr">sens</span> في <span dir="ltr">Apex</span></span>
+              <input id="inp-sens" type="text" inputmode="decimal" placeholder="1.5" maxlength="6" autocomplete="off" dir="ltr" />
+              <span class="input-hint" id="live-edpi" dir="ltr">1200 eDPI · 34.6 cm/360</span>
+            </label>
+
+            <label class="input-card" for="inp-dpi">
+              <span class="input-label">الـ<span dir="ltr">DPI</span> بتاع الماوس</span>
+              <input id="inp-dpi" type="text" inputmode="numeric" placeholder="800" maxlength="5" autocomplete="off" dir="ltr" />
+              <span class="input-hint">من برنامج الماوس</span>
+            </label>
+
+            <label class="input-card input-card-fov" for="inp-fov">
+              <span class="input-label">الـ<span dir="ltr">FOV</span></span>
+              <input id="inp-fov" type="text" inputmode="numeric" placeholder="110" maxlength="3" autocomplete="off" dir="ltr" />
+              <span class="input-hint" dir="ltr">70 – 110</span>
+            </label>
+          </div>
+
+          <div class="measure-row">
+            <button id="measure" class="text-link" type="button">
+              مش عارف الـ<span dir="ltr">DPI</span>؟ اقيسه بكارت البنك
+            </button>
+            <span id="err" class="err-msg" role="alert" aria-live="polite"></span>
+          </div>
+
+          <div class="modes-row">
+            <button id="btn-quick" class="mode-btn mode-primary" type="button">
+              <span class="mode-title">سريع</span>
+              <span class="mode-sub">دقيقة: تحليل الـ<span dir="ltr">flick</span> والـ<span dir="ltr">tracking</span></span>
+            </button>
+            <button id="btn-full" class="mode-btn mode-secondary" type="button">
+              <span class="mode-title">الكامل</span>
+              <span class="mode-sub">4 دقايق: يقولك تنزّل ولا تعلّي ولكام</span>
+            </button>
+          </div>
+
+          <p class="helper-note">
+            بماوس، ومن <span dir="ltr">Chrome</span> أو <span dir="ltr">Edge</span>. أرقامك مبتخرجش من جهازك.
+          </p>
+        </form>
+      </div>
+
+      <!-- Left side (in RTL): Apex Firing Range Combat Dummy Silhouette Artwork -->
+      <div class="mascot-wrap" aria-hidden="true">
+        <svg class="mascot-svg" viewBox="0 0 520 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Subtle tactical reticle ring behind dummy -->
+          <circle cx="260" cy="245" r="205" stroke="var(--mascot-ring)" stroke-width="2" stroke-dasharray="10 10" />
+          <circle cx="260" cy="245" r="160" stroke="var(--mascot-ring)" stroke-width="1.5" opacity="0.55" />
+          <!-- Crosshair ticks -->
+          <path d="M260 22V56M260 434V468M37 245H71M449 245H483" stroke="var(--mascot-accent)" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+          <!-- Shoulders & Tactical Chest Plate (Combat Dummy) -->
+          <path d="M74 680L98 462C104 410 144 374 196 364L260 352L324 364C376 374 416 410 422 462L446 680H74Z" fill="var(--mascot-body)" />
+          <!-- Armored Collar / Neck -->
+          <path d="M214 318H306L318 378H202L214 318Z" fill="var(--mascot-body)" />
+          <path d="M172 394L260 424L348 394L332 456L260 478L188 456L172 394Z" fill="var(--mascot-accent)" opacity="0.16" />
+          <!-- Chest Apex Chevron Emblem -->
+          <path d="M260 486L308 574H284L260 529L236 574H212L260 486Z" fill="var(--mascot-accent)" />
+          <path d="M260 546L273 574H247L260 546Z" fill="var(--mascot-body)" />
+          <!-- Shoulder Pads -->
+          <path d="M104 446L158 384L174 438L114 484L104 446Z" fill="var(--mascot-accent)" />
+          <path d="M416 446L362 384L346 438L406 484L416 446Z" fill="var(--mascot-accent)" />
+          <!-- Combat Dummy Head / Helmet -->
+          <path d="M176 196C176 138 212 104 260 104C308 104 344 138 344 196V254C344 300 306 334 260 334C214 334 176 300 176 254V196Z" fill="var(--mascot-body)" />
+          <!-- Headset / Ear Modules (Bone Off-White) -->
+          <rect x="148" y="180" width="32" height="88" rx="14" fill="var(--mascot-accent)" />
+          <rect x="340" y="180" width="32" height="88" rx="14" fill="var(--mascot-accent)" />
+          <!-- Helmet Crest -->
+          <path d="M244 104H276L268 166H252L244 104Z" fill="var(--mascot-accent)" />
+          <!-- Tactical Visor (Bone Off-White) -->
+          <path d="M188 198L260 184L332 198L324 248L260 262L196 248L188 198Z" fill="var(--mascot-accent)" />
+          <!-- Visor Inner Slit -->
+          <path d="M206 210L260 200L314 210L309 234L260 244L211 234L206 210Z" fill="var(--mascot-body)" />
+          <!-- Glowing Visor Eyes / Sensor Bar -->
+          <rect x="220" y="216" width="30" height="8" rx="4" fill="var(--mascot-visor)" />
+          <rect x="270" y="216" width="30" height="8" rx="4" fill="var(--mascot-visor)" />
+          <!-- Chin Vent -->
+          <path d="M236 286H284L276 306H244L236 286Z" fill="var(--mascot-accent)" opacity="0.85" />
+          <!-- Comms Antenna -->
+          <path d="M358 180V110" stroke="var(--mascot-accent)" stroke-width="6" stroke-linecap="round" />
+          <circle cx="358" cy="106" r="7" fill="var(--mascot-accent)" />
+        </svg>
+      </div>
+    </div>
+
+    <footer class="disclaimer">
+      معمول لمجتمع <span dir="ltr">Apex Legends</span>، ومش تابع لـ<span dir="ltr">EA</span> أو <span dir="ltr">Respawn Entertainment</span>.
+    </footer>
+  </main>
+
+  <!-- SCREEN 2: BANK-CARD DPI CALIBRATION -->
+  <section id="dpimode" class="screen screen-dpi" aria-label="قياس الـDPI بكارت البنك">
+    <div class="dpi-panel">
+      <div class="dpi-kicker" id="dpi-step">القياس 1 من 3</div>
+      <h2>قياس الـ<span dir="ltr">DPI</span></h2>
+      <p class="dpi-desc" id="dpi-desc">
+        حط كارت بنكي (عرضه <span dir="ltr">8.56 سم</span>) على الماوس باد. اضغط تحت عشان نقفل الماوس، وبعدها <strong>اسحب الماوس بعرض الكارت بالظبط</strong> من أوله لآخره واضغط كليك شمال.
+      </p>
+
+      <div class="dpi-card-visual" aria-hidden="true">
+        <div class="bank-card">
+          <div class="bank-chip"></div>
+          <div class="bank-measure">
+            <span class="arrow-line"></span>
+            <span dir="ltr">85.6 mm</span>
+            <span class="arrow-line"></span>
+          </div>
+        </div>
+        <div class="dpi-live-counts">
+          <span class="dpi-counts-label">الحركة المسجّلة:</span>
+          <strong id="dpi-counts" dir="ltr">0 counts</strong>
+        </div>
+      </div>
+
+      <div id="dpi-msg" class="dpi-msg" aria-live="polite"></div>
+
+      <div class="dpi-actions">
+        <button id="dpi-start" class="btn btn-bone" type="button">ابدأ القياس</button>
+        <button id="dpi-apply" class="btn btn-red" type="button" hidden>استخدم الرقم ده</button>
+        <button id="dpi-cancel" class="btn btn-ink" type="button">رجوع (Esc)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: 3D FIRING RANGE HUD -->
+  <section id="hud" class="screen screen-hud" aria-label="واجهة اللعب">
+    <div class="hud-top">
+      <div id="bar" class="progress-bar" aria-label="تقدم الجولة"></div>
+      <div class="hud-titles">
+        <div id="say" class="hud-say">تسخين</div>
+        <div id="sub" class="hud-sub">اضرب الراس أو ثبت الإيم على الدامي.</div>
+      </div>
+    </div>
+
+    <div id="hud-mode-badge" class="hud-mode-badge" aria-live="polite">FLICK</div>
+
+    <div id="cnt" class="countdown" aria-live="assertive"></div>
+
+    <!-- Center Crosshair -->
+    <div id="xhair" class="crosshair" aria-hidden="true">
+      <span class="xh-t"></span>
+      <span class="xh-b"></span>
+      <span class="xh-l"></span>
+      <span class="xh-r"></span>
+      <span class="xh-dot"></span>
+      <div id="hitmark" class="hitmark"></div>
+    </div>
+
+    <div class="hud-footer-hint">دوس <kbd dir="ltr">Esc</kbd> لو عايز توقف</div>
+  </section>
+
+  <!-- SCREEN 4: PAUSE OVERLAY -->
+  <section id="pause" class="screen screen-pause" aria-label="إيقاف مؤقت">
+    <div class="pause-box">
+      <h2>وقفت</h2>
+      <p id="pause-sub">اضغط «كمّل» عشان ترجع تكمّل من مكان ما وقفت.</p>
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn btn-bone" type="button">كمّل</button>
+        <button id="btn-restart-home" class="btn btn-ink" type="button">ارجع للأول</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: RESULTS -->
+  <section id="result" class="screen screen-result" aria-label="النتائج">
+    <div class="result-grid">
+      <!-- Right side (in RTL): Tabs, Content & Actions -->
+      <div class="result-main">
+        <nav id="tabs" class="tabs" role="tablist" aria-label="تبويبات النتيجة">
+          <button class="tab on" role="tab" aria-selected="true" data-tab="verdict" type="button">الحكم</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="flick" type="button">الـ<span dir="ltr">flick</span> والـ<span dir="ltr">tracking</span></button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="dist" type="button">قريب وبعيد</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="history" type="button">قبل كده</button>
+        </nav>
+
+        <!-- TAB 1: VERDICT -->
+        <div class="tab-panel on" id="panel-verdict" role="tabpanel">
+          <h2 id="res-headline" class="res-headline">سيب الـ<span dir="ltr">sens</span> زي ما هو</h2>
+          <p id="res-diagnosis" class="res-diagnosis"></p>
+
+          <div class="kpi-row">
+            <div class="tile">
+              <div class="tile-label">رقمك دلوقتي</div>
+              <div class="tile-val" id="kpi-cur-sens" dir="ltr">1.50</div>
+              <div class="tile-sub" id="kpi-cur-cm">لفة كاملة 34.6 سم</div>
+            </div>
+            <div class="tile tile-accent">
+              <div class="tile-label">تلعب على</div>
+              <div class="tile-val" id="kpi-rec-sens">من غير تغيير</div>
+              <div class="tile-sub" id="kpi-rec-sub">eDPI 1200</div>
+            </div>
+            <div class="tile">
+              <div class="tile-label" id="kpi-third-label">زمن الـ<span dir="ltr">kill</span></div>
+              <div class="tile-val" id="kpi-third-val" dir="ltr">0.85 ث</div>
+              <div class="tile-sub" id="kpi-third-sub">أول طلقة 78%</div>
+            </div>
+          </div>
+
+          <!-- Full mode A/B/C comparison table -->
+          <div id="abc-wrap" class="table-wrap" hidden>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>جرّبنا</th>
+                  <th>زمن الـ<span dir="ltr">kill</span></th>
+                  <th>دقة الـ<span dir="ltr">tracking</span></th>
+                  <th>أول طلقة</th>
+                </tr>
+              </thead>
+              <tbody id="abc-body"></tbody>
+            </table>
+          </div>
+
+          <ol id="res-steps" class="steps"></ol>
+        </div>
+
+        <!-- TAB 2: FLICK & TRACKING -->
+        <div class="tab-panel" id="panel-flick" role="tabpanel">
+          <div class="metrics-grid">
+            <div class="tile">
+              <div class="tile-label">رد الفعل</div>
+              <div class="tile-val" id="m-react" dir="ltr">— ms</div>
+              <div class="tile-sub">لحد أول حركة</div>
+            </div>
+            <div class="tile">
+              <div class="tile-label">سرعة الـ<span dir="ltr">flick</span></div>
+              <div class="tile-val" id="m-speed" dir="ltr">— °/s</div>
+              <div class="tile-sub">درجة في الثانية</div>
+            </div>
+            <div class="tile">
+              <div class="tile-label">نسبة التعديل</div>
+              <div class="tile-val" id="m-adj" dir="ltr">—%</div>
+              <div class="tile-sub">من طول المشوار</div>
+            </div>
+            <div class="tile tile-accent">
+              <div class="tile-label">دقة الـ<span dir="ltr">tracking</span></div>
+              <div class="tile-val" id="m-track" dir="ltr">—%</div>
+              <div class="tile-sub">على الدامي المتحرّك</div>
+            </div>
+            <div class="tile">
+              <div class="tile-label">التصليحات</div>
+              <div class="tile-val" id="m-corr" dir="ltr">—</div>
+              <div class="tile-sub">في المتوسط</div>
+            </div>
+            <div class="tile">
+              <div class="tile-label">إصابة من أول حركة</div>
+              <div class="tile-val" id="m-firstmove" dir="ltr">—%</div>
+              <div class="tile-sub">من غير تصليح</div>
+            </div>
+          </div>
+
+          <div id="hz-note" class="inline-note" hidden></div>
+
+          <div class="tile tile-coach">
+            <div class="tile-label">تحسّنها إزاي</div>
+            <div class="tile-coach-text" id="flick-coach"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DISTANCE & DIRECTION -->
+        <div class="tab-panel" id="panel-dist" role="tabpanel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>المسافة / الاتجاه</th>
+                  <th>زمن الـ<span dir="ltr">kill</span></th>
+                  <th>أول طلقة</th>
+                  <th>من أول حركة</th>
+                  <th>تعديل</th>
+                </tr>
+              </thead>
+              <tbody id="dist-body"></tbody>
+            </table>
+          </div>
+
+          <div class="tile tile-coach">
+            <div class="tile-label">تحسّنها إزاي</div>
+            <div class="tile-coach-text" id="dist-coach"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: HISTORY -->
+        <div class="tab-panel" id="panel-history" role="tabpanel">
+          <div id="hist-empty" class="tile tile-coach">
+            <div class="tile-coach-text">دي أول لعبة على الـ<span dir="ltr">sens</span> والـ<span dir="ltr">DPI</span> دول. العب تاني وهتشوف الفرق وتطورك مع الوقت.</div>
+          </div>
+          <div id="hist-content" hidden>
+            <div class="chart-box">
+              <canvas id="chart" width="680" height="220"></canvas>
+            </div>
+            <div class="tile tile-coach">
+              <div class="tile-label">تمرينك</div>
+              <div class="tile-coach-text" id="hist-drill"></div>
+            </div>
+          </div>
+          <div class="hist-actions">
+            <button id="btn-clear-hist" class="text-link danger-link" type="button">امسح السجل</button>
+          </div>
+        </div>
+
+        <!-- Persistent Action Row -->
+        <div class="act">
+          <button id="btn-download" class="btn btn-bone" type="button">نزّل الكارت</button>
+          <button id="btn-play-full" class="btn btn-red" type="button">العب الكامل</button>
+          <button id="btn-retry" class="btn btn-dark" type="button">سريع تاني</button>
+          <button id="btn-change" class="btn btn-dark" type="button">غيّر الأرقام</button>
+        </div>
+
+        <p id="note" class="result-note"></p>
+      </div>
+
+      <!-- Left side (in RTL): Dynamic Contextual Visual (Mascot / Flick Scatter / Distance Scale) -->
+      <div class="result-visual">
+        <canvas id="vis-canvas" width="520" height="620"></canvas>
+        <p id="vis-caption" class="vis-caption"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hidden canvas for 9:16 Share Card generation -->
+  <canvas id="share-canvas" width="1080" height="1920" hidden></canvas>
+
+  <script src="./app.js"></script>
+</body>
+</html>
