@@ -956,8 +956,8 @@
       const x1 = rx * cy + rz * sy;
       const z1 = -rx * sy + rz * cy;
 
-      // Rotate by -pitch around X
-      const pr = (-this.pitch * Math.PI) / 180;
+      // Rotate by pitch around X (positive pitch = looking up, so world shifts down)
+      const pr = (this.pitch * Math.PI) / 180;
       const cp = Math.cos(pr);
       const sp = Math.sin(pr);
       const y2 = ry * cp - z1 * sp;
